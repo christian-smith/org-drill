@@ -696,12 +696,13 @@ CMD is bound, or nil if it is not bound to a key."
   (let ((key (where-is-internal cmd overriding-local-map t)))
     (if key (key-description key))))
 
-
 (defun time-to-inactive-org-timestamp (time)
-  (format-time-string
-   (concat "[" (substring (cdr org-time-stamp-formats) 1 -1) "]")
-   time))
-
+  "Convert TIME into an inactive Org timestamp."
+  (let ((format (cdr org-time-stamp-formats)))
+    ;; Older Org versions include angle brackets in the format.
+    (when (and (string-prefix-p "<" format) (string-suffix-p ">" format))
+      (setq format (substring format 1 -1)))
+    (format-time-string (concat "[" format "]") time)))
 
 (defun time-to-active-org-timestamp (time)
   (format-time-string
